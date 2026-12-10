@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchTopShows, type Show } from './api'
+import { fetchTopShows, searchShows, type Show } from './api'
 import ShowCard from './components/ShowCard'
 
 type State =
@@ -9,6 +9,9 @@ type State =
 
 export default function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
+  const [query, setQuery] = useState('')
+  const [search, setSearch] = useState<{ query: string; state: State } | null>(null)
+  const trimmed = query.trim()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -21,6 +24,37 @@ export default function App() {
       })
     return () => controller.abort()
   }, [])
+
+  useEffect(() => {
+    if (!trimmed) {
+      return
+    }
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      searchShows(trimmed, controller.signal)
+        .then((shows) => {
+          if (!controller.signal.aborted) {
+            setSearch({ query: trimmed, state: { status: 'success', shows } })
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setSearch({ query: trimmed, state: { status: 'error' } })
+          }
+        })
+    }, 300)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [trimmed])
+
+  const searching = trimmed !== ''
+  const view: State = !searching
+    ? state
+    : search?.query === trimmed
+      ? search.state
+      : { status: 'loading' }
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -37,28 +71,53 @@ export default function App() {
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 sm:px-6 lg:px-8">
-        {state.status === 'loading' && (
+        <label className="mb-8 block w-full max-w-xl">
+          <span className="sr-only">Search TV shows</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => {
+              const value = e.target.value
+              if (value.trim() !== trimmed) {
+                setSearch(null)
+              }
+              setQuery(value)
+            }}
+            placeholder="Search TV shows by title…"
+            className="w-full rounded-xl bg-navy-900 px-4 py-3 text-base text-white ring-1 ring-white/10 placeholder:text-slate-400 focus:ring-2 focus:ring-amber-glow focus:outline-none"
+          />
+        </label>
+
+        {view.status === 'loading' && (
           <div role="status" className="flex flex-col items-center gap-4 py-24 text-slate-300">
             <span className="h-10 w-10 animate-spin rounded-full border-4 border-navy-700 border-t-amber-glow" />
-            <span>Loading shows…</span>
+            <span>{searching ? 'Searching shows…' : 'Loading shows…'}</span>
           </div>
         )}
 
-        {state.status === 'error' && (
+        {view.status === 'error' && (
           <div
             role="alert"
             className="mx-auto max-w-lg rounded-xl border border-amber-glow/30 bg-navy-900 p-6 text-center"
           >
             <h2 className="font-display text-2xl font-semibold text-white">Something went wrong</h2>
             <p className="mt-2 text-slate-300">
-              We couldn't load shows from TVmaze right now. Please try again later.
+              {searching
+                ? "We couldn't search TVmaze right now. Please edit your search to try again."
+                : "We couldn't load shows from TVmaze right now. Please try again later."}
             </p>
           </div>
         )}
 
-        {state.status === 'success' && (
+        {view.status === 'success' && searching && view.shows.length === 0 && (
+          <p role="status" className="py-24 text-center text-lg text-slate-300">
+            No shows found
+          </p>
+        )}
+
+        {view.status === 'success' && view.shows.length > 0 && (
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5">
-            {state.shows.map((show) => (
+            {view.shows.map((show) => (
               <li key={show.id} className="flex">
                 <ShowCard show={show} />
               </li>
