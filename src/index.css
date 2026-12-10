@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #060b1a;
+  --color-navy-900: #0b1328;
+  --color-navy-800: #13203d;
+  --color-navy-700: #1e2f55;
+  --color-amber-glow: #f5b041;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+body {
+  @apply bg-navy-950 font-sans text-slate-100 antialiased;
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% -10%,
+    rgb(245 176 65 / 0.14),
+    transparent 70%
+  );
+}

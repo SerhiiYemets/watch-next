@@ -1,0 +1,83 @@
+import { useEffect, useState } from 'react'
+import { fetchTopShows, type Show } from './api'
+import ShowCard from './components/ShowCard'
+
+type State =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'success'; shows: Show[] }
+
+export default function App() {
+  const [state, setState] = useState<State>({ status: 'loading' })
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchTopShows(controller.signal)
+      .then((shows) => setState({ status: 'success', shows }))
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setState({ status: 'error' })
+        }
+      })
+    return () => controller.abort()
+  }, [])
+
+  return (
+    <div className="flex min-h-svh flex-col">
+      <header className="mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6 sm:pt-16 lg:px-8">
+        <p className="text-xs font-semibold tracking-[0.3em] text-amber-glow uppercase">
+          TV series catalog
+        </p>
+        <h1 className="mt-3 font-display text-5xl font-extrabold tracking-tight text-white sm:text-6xl">
+          Watch<span className="text-amber-glow">Next</span>
+        </h1>
+        <p className="mt-4 max-w-xl text-base text-slate-300 sm:text-lg">
+          Highest-rated picks from the first page of the TVmaze show index.
+        </p>
+      </header>
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 sm:px-6 lg:px-8">
+        {state.status === 'loading' && (
+          <div role="status" className="flex flex-col items-center gap-4 py-24 text-slate-300">
+            <span className="h-10 w-10 animate-spin rounded-full border-4 border-navy-700 border-t-amber-glow" />
+            <span>Loading shows…</span>
+          </div>
+        )}
+
+        {state.status === 'error' && (
+          <div
+            role="alert"
+            className="mx-auto max-w-lg rounded-xl border border-amber-glow/30 bg-navy-900 p-6 text-center"
+          >
+            <h2 className="font-display text-2xl font-semibold text-white">Something went wrong</h2>
+            <p className="mt-2 text-slate-300">
+              We couldn't load shows from TVmaze right now. Please try again later.
+            </p>
+          </div>
+        )}
+
+        {state.status === 'success' && (
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5">
+            {state.shows.map((show) => (
+              <li key={show.id} className="flex">
+                <ShowCard show={show} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+
+      <footer className="border-t border-white/5 py-6 text-center text-sm text-slate-400">
+        Data provided by{' '}
+        <a
+          href="https://www.tvmaze.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-amber-glow underline-offset-4 hover:underline"
+        >
+          TVmaze
+        </a>
+      </footer>
+    </div>
+  )
+}
