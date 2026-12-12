@@ -1,11 +1,11 @@
 import type { Show } from '../api'
 
-const PLACEHOLDER = '/poster-placeholder.svg'
+export const PLACEHOLDER = '/poster-placeholder.svg'
 
-export default function ShowCard({ show }: { show: Show }) {
+export default function ShowCard({ show, onSelect }: { show: Show; onSelect: () => void }) {
   const noPosterAlt = `No poster available for ${show.name}`
   return (
-    <article className="group flex w-full flex-col overflow-hidden rounded-xl bg-navy-900 ring-1 ring-white/5 transition hover:-translate-y-1 hover:ring-amber-glow/40 light:bg-white light:shadow-sm light:ring-navy-950/10 light:hover:ring-amber-ink/40">
+    <article className="group relative flex w-full flex-col overflow-hidden rounded-xl bg-navy-900 ring-1 ring-white/5 transition hover:-translate-y-1 hover:ring-amber-glow/40 light:bg-white light:shadow-sm light:ring-navy-950/10 light:hover:ring-amber-ink/40">
       <div className="aspect-[2/3] overflow-hidden bg-navy-800 light:bg-slate-200">
         <img
           src={show.image ?? PLACEHOLDER}
@@ -35,6 +35,13 @@ export default function ShowCard({ show }: { show: Show }) {
           )}
         </div>
       </div>
+      <button
+        type="button"
+        aria-label={`View details for ${show.name}`}
+        aria-haspopup="dialog"
+        onClick={onSelect}
+        className="absolute inset-0 cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-amber-glow focus-visible:outline-none focus-visible:ring-inset light:focus-visible:ring-amber-ink"
+      />
     </article>
   )
 }

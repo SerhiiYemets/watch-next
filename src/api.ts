@@ -4,6 +4,9 @@ export type Show = {
   year: string | null
   rating: number | null
   image: string | null
+  poster: string | null
+  summary: string | null
+  genres: string[]
 }
 
 type TvMazeShow = {
@@ -11,7 +14,9 @@ type TvMazeShow = {
   name: string
   premiered: string | null
   rating: { average: number | null }
-  image: { medium: string } | null
+  image: { medium: string; original: string } | null
+  summary: string | null
+  genres: string[]
 }
 
 const TIMEOUT_MS = 15000
@@ -41,6 +46,14 @@ function toShow(show: TvMazeShow): Show {
     year: show.premiered ? show.premiered.slice(0, 4) : null,
     rating: show.rating.average,
     image: show.image?.medium ?? null,
+    poster: show.image?.original ?? null,
+    summary: show.summary
+      ? new DOMParser()
+          .parseFromString(show.summary.replace(/<\/p>/gi, '\n\n').replace(/<br\s*\/?>/gi, '\n'), 'text/html')
+          .body.textContent?.replace(/\n{3,}/g, '\n\n')
+          .trim() || null
+      : null,
+    genres: show.genres,
   }
 }
 

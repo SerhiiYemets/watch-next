@@ -22,6 +22,10 @@
   color-scheme: light;
 }
 
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   @apply bg-navy-950 font-sans text-slate-100 antialiased light:bg-paper light:text-navy-950;
   background-image: radial-gradient(

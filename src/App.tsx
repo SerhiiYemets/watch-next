@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchTopShows, searchShows, type Show } from './api'
 import ShowCard from './components/ShowCard'
+import ShowModal from './components/ShowModal'
 import ThemeToggle from './components/ThemeToggle'
 
 type State =
@@ -12,6 +13,7 @@ export default function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState<{ query: string; state: State } | null>(null)
+  const [selected, setSelected] = useState<Show | null>(null)
   const trimmed = query.trim()
 
   useEffect(() => {
@@ -123,11 +125,13 @@ export default function App() {
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5">
             {view.shows.map((show) => (
               <li key={show.id} className="flex">
-                <ShowCard show={show} />
+                <ShowCard show={show} onSelect={() => setSelected(show)} />
               </li>
             ))}
           </ul>
         )}
+
+        {selected && <ShowModal show={selected} onClose={() => setSelected(null)} />}
       </main>
 
       <footer className="border-t border-white/5 py-6 text-center text-sm text-slate-400 light:border-navy-950/10 light:text-slate-600">
