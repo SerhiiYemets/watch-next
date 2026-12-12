@@ -1,17 +1,29 @@
 @import "tailwindcss";
 
+@custom-variant light (&:where([data-theme=light], [data-theme=light] *));
+
 @theme {
   --color-navy-950: #060b1a;
   --color-navy-900: #0b1328;
   --color-navy-800: #13203d;
   --color-navy-700: #1e2f55;
   --color-amber-glow: #f5b041;
+  --color-amber-ink: #9a5a00;
+  --color-paper: #f6f3ec;
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
 }
 
+:root {
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
 body {
-  @apply bg-navy-950 font-sans text-slate-100 antialiased;
+  @apply bg-navy-950 font-sans text-slate-100 antialiased light:bg-paper light:text-navy-950;
   background-image: radial-gradient(
     ellipse 80% 50% at 50% -10%,
     rgb(245 176 65 / 0.14),

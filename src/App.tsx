@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchTopShows, searchShows, type Show } from './api'
 import ShowCard from './components/ShowCard'
+import ThemeToggle from './components/ThemeToggle'
 
 type State =
   | { status: 'loading' }
@@ -59,13 +60,16 @@ export default function App() {
   return (
     <div className="flex min-h-svh flex-col">
       <header className="mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6 sm:pt-16 lg:px-8">
-        <p className="text-xs font-semibold tracking-[0.3em] text-amber-glow uppercase">
-          TV series catalog
-        </p>
-        <h1 className="mt-3 font-display text-5xl font-extrabold tracking-tight text-white sm:text-6xl">
-          Watch<span className="text-amber-glow">Next</span>
+        <div className="flex items-center justify-between gap-4">
+          <p className="text-xs font-semibold tracking-[0.3em] text-amber-glow uppercase light:text-amber-ink">
+            TV series catalog
+          </p>
+          <ThemeToggle />
+        </div>
+        <h1 className="mt-3 font-display text-5xl font-extrabold tracking-tight text-white sm:text-6xl light:text-navy-950">
+          Watch<span className="text-amber-glow light:text-amber-ink">Next</span>
         </h1>
-        <p className="mt-4 max-w-xl text-base text-slate-300 sm:text-lg">
+        <p className="mt-4 max-w-xl text-base text-slate-300 sm:text-lg light:text-slate-600">
           Highest-rated picks from the first page of the TVmaze show index.
         </p>
       </header>
@@ -84,13 +88,13 @@ export default function App() {
               setQuery(value)
             }}
             placeholder="Search TV shows by title…"
-            className="w-full rounded-xl bg-navy-900 px-4 py-3 text-base text-white ring-1 ring-white/10 placeholder:text-slate-400 focus:ring-2 focus:ring-amber-glow focus:outline-none"
+            className="w-full rounded-xl bg-navy-900 px-4 py-3 text-base text-white ring-1 ring-white/10 placeholder:text-slate-400 focus:ring-2 focus:ring-amber-glow focus:outline-none light:bg-white light:text-navy-950 light:ring-navy-950/15 light:placeholder:text-slate-500 light:focus:ring-amber-ink"
           />
         </label>
 
         {view.status === 'loading' && (
-          <div role="status" className="flex flex-col items-center gap-4 py-24 text-slate-300">
-            <span className="h-10 w-10 animate-spin rounded-full border-4 border-navy-700 border-t-amber-glow" />
+          <div role="status" className="flex flex-col items-center gap-4 py-24 text-slate-300 light:text-slate-600">
+            <span className="h-10 w-10 animate-spin rounded-full border-4 border-navy-700 border-t-amber-glow light:border-navy-950/10 light:border-t-amber-ink" />
             <span>{searching ? 'Searching shows…' : 'Loading shows…'}</span>
           </div>
         )}
@@ -98,10 +102,10 @@ export default function App() {
         {view.status === 'error' && (
           <div
             role="alert"
-            className="mx-auto max-w-lg rounded-xl border border-amber-glow/30 bg-navy-900 p-6 text-center"
+            className="mx-auto max-w-lg rounded-xl border border-amber-glow/30 bg-navy-900 p-6 text-center light:border-amber-ink/30 light:bg-white"
           >
-            <h2 className="font-display text-2xl font-semibold text-white">Something went wrong</h2>
-            <p className="mt-2 text-slate-300">
+            <h2 className="font-display text-2xl font-semibold text-white light:text-navy-950">Something went wrong</h2>
+            <p className="mt-2 text-slate-300 light:text-slate-600">
               {searching
                 ? "We couldn't search TVmaze right now. Please edit your search to try again."
                 : "We couldn't load shows from TVmaze right now. Please try again later."}
@@ -110,7 +114,7 @@ export default function App() {
         )}
 
         {view.status === 'success' && searching && view.shows.length === 0 && (
-          <p role="status" className="py-24 text-center text-lg text-slate-300">
+          <p role="status" className="py-24 text-center text-lg text-slate-300 light:text-slate-600">
             No shows found
           </p>
         )}
@@ -126,13 +130,13 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-white/5 py-6 text-center text-sm text-slate-400">
+      <footer className="border-t border-white/5 py-6 text-center text-sm text-slate-400 light:border-navy-950/10 light:text-slate-600">
         Data provided by{' '}
         <a
           href="https://www.tvmaze.com/"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-amber-glow underline-offset-4 hover:underline"
+          className="font-semibold text-amber-glow underline-offset-4 hover:underline light:text-amber-ink"
         >
           TVmaze
         </a>
